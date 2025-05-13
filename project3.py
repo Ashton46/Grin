@@ -12,6 +12,15 @@
 
 import grin
 
+def read():
+    overall = []
+    while True:
+        inp = input().strip()
+        if inp == ".":
+            break
+        if inp:
+            overall.append(inp)
+    return overall
 
 def main() -> None:
     pass
