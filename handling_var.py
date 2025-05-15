@@ -29,6 +29,18 @@ def implement_instr(n, state):
     inp = inp.strip()
     state.var[var] = inp
 
+def labels(program):
+    labels = {}
+    idx = 0
+    for i in program:
+        if ":" in i:
+            n = i.split(":", 1)
+            label = n[0]
+            label = label.strip()
+            labels[label] = idx
+        idx = idx + 1
+    return labels
+
 
 
 
