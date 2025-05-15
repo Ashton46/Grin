@@ -23,6 +23,12 @@ def implement_innum(n, state):
             running = True
         except ValueError:
             print("Enter a number!!!!")
+def implement_instr(n, state):
+    var = n[1]
+    inp = input("? ")
+    inp = inp.strip()
+    state.var[var] = inp
+
 
 
 
