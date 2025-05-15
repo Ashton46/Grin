@@ -56,10 +56,18 @@ def implement_goto(n, state):
     else:
         line_num = state.labels[target]
         state.line = line_num
+
 def implement_gosub(n, state):
     nxt_line = state.line + 1
     state.points.append(nxt_line)
     implement_goto(n, state)
+
+def implement_return(n, state):
+    if len(state.points) == 0:
+        raise ValueError("Can't return")
+    return_line = state.points.pop()
+    state.line = return_line
+
 
 
 
