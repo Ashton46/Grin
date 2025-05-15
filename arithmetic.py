@@ -60,5 +60,27 @@ def conditions(left, a, right):
     else:
         raise ValueError("Unknown condition")
 
+def implement_condition(n, state, handler):
+    if len(n) > 3:
+        last_n = n[-2]
+        if last_n == "IF":
+            con_left = n[-3]
+            con_a = n[-2]
+            con_right = n[-1]
+            left_val = parse(con_left, state)
+            a = con_a
+            right_val = parse(con_right, state)
+            check = conditions(left_val, a, right_val)
+            if not check:
+                state.line = state.line + 1
+                return False
+            new_n = []
+            for i in range(0, len(n)-3):
+                new_n.append(n[i])
+            new_n.append(n[len(n)-1])
+            n[:] = new_n
+    return True
+
+
 
 
