@@ -26,3 +26,39 @@ def implement_math(a, n, state):
         result = curr / val
         state.var[var] = result
 
+def conditions(left, a, right):
+    if a == "=":
+        if left == right:
+            return True
+        else:
+            return False
+    elif a == "<>":
+        if left != right:
+            return True
+        else:
+            return False
+    elif a == "<":
+        if left < right:
+            return True
+        else:
+            return False
+    elif a == "<=":
+        if left <= right:
+            return True
+        else:
+            return False
+    elif a == ">":
+        if left > right:
+            return True
+        else:
+            return False
+    elif a == ">=":
+        if left >= right:
+            return True
+        else:
+            return False
+    else:
+        raise ValueError("Unknown condition")
+
+
+
