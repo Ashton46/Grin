@@ -41,7 +41,7 @@ def labels(program):
         idx = idx + 1
     return labels
 
-def implememnt_goto(n, state):
+def implement_goto(n, state):
     target = ""
     for i in range(1, len(n)):
         target = target + n[i]
@@ -56,6 +56,11 @@ def implememnt_goto(n, state):
     else:
         line_num = state.labels[target]
         state.line = line_num
+def implement_gosub(n, state):
+    nxt_line = state.line + 1
+    state.points.append(nxt_line)
+    implement_goto(n, state)
+
 
 
 
