@@ -17,12 +17,12 @@ def parse(value, state):
             return value
     else:
         return value
-def implement_let(part, state):
-    vari = part[1]
+def implement_let(n, state):
+    vari = n[1]
     val = ""
-    for i in range(2, len(part)):
-        val = val + part[i]
-        if i != len(part)-1:
+    for i in range(2, len(n)):
+        val = val + n[i]
+        if i != len(n)-1:
             val = val + " "
     result = parse(val, state)
     state.var[vari] = result

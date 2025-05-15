@@ -1,11 +1,28 @@
 from command import parse
-def implement_print(part, state):
+def implement_print(n, state):
     val = ""
-    for i in range(1, len(part)):
-        val = val + part[i]
-        if i != len(part):
+    for i in range(1, len(n)):
+        val = val + n[i]
+        if i != len(n):
             val = val + " "
     result = parse(val, state)
     print(result)
+def implement_innum(n, state):
+    var = n[1]
+    running = False
+    while not running:
+        try:
+            val = input("? ")
+            val = val.strip()
+            if "." in val:
+                num = float(val)
+                state.var[var] = num
+            else:
+                int_val = int(val)
+                state.var[var] = int_val
+            running = True
+        except ValueError:
+            print("Enter a number!!!!")
+
 
 
