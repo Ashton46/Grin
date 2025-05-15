@@ -41,6 +41,22 @@ def labels(program):
         idx = idx + 1
     return labels
 
+def implememnt_goto(n, state):
+    target = ""
+    for i in range(1, len(n)):
+        target = target + n[i]
+        if i != len(n) - 1:
+            target = target + " "
+    if target.isidigit():
+        step = int(target)
+        if step == 0:
+            raise ValueError("O is not allowed")
+        new_line = state.line + step -1
+        state.line = new_line
+    else:
+        line_num = state.labels[target]
+        state.line = line_num
+
 
 
 
