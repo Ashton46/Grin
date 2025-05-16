@@ -1,29 +1,17 @@
-def parse(value, state):
-    if isinstance(value, str):
-        if value.startswith('"'):
-            if value.endswith('"'):
-                new_value = value[1:len(value)-1]
-                return new_value
-        if value in state.var:
-            return state.var[value]
-        try:
-            if "." in value:
-                float_val = float(value)
-                return float_val
-            else:
-                int_val = int(value)
-                return int_val
-        except ValueError:
-            return value
-    else:
-        return value
+from grin.token import GrinTokenKind
 def implement_let(n, state):
-    vari = n[1]
-    val = ""
-    for i in range(2, len(n)):
-        val = val + n[i]
-        if i != len(n)-1:
-            val = val + " "
-    result = parse(val, state)
-    state.var[vari] = result
+    var_tok = n[1]
+    val_tok = n[2]
+    var_name = var_tok.text()
+    kind = val_tok.kind()
+    if kind == GrinTokenKind.LITERAL_STRING:
+        state.var[var_name] = val_tok.value()
+    elif kind == GrinTokenKind.IDENTIFIER:
+        other_name = val_tok.text()
+        if other_name in state.var:
+            state.var[var_name] = state.var[other_name]
+        else:
+            state.var[var_name] = 0
+    else:
+        state.var[var_name] = val_tok.value()
 
