@@ -68,25 +68,28 @@ def conditions(left, a, right):
     else:
         raise ValueError("Unknown condition")
 
-def implement_condition(n, state, handler):
+def implement_condition(n, state):
     if len(n) > 3:
-        last_n = n[-2]
-        if last_n == "IF":
-            con_left = n[-3]
-            con_a = n[-2]
-            con_right = n[-1]
-            left_val = parse(con_left, state)
-            a = con_a
-            right_val = parse(con_right, state)
-            check = conditions(left_val, a, right_val)
-            if not check:
+        if n[-2].text() == "IF":
+            left_tok = n[-3]
+            right_tok = n[-1]
+            if left_tok.kind() == GrinTokenKind.IDENTIFIER:
+                left = state.var.get(left_tok.text(), 0)
+            else:
+                left = left_tok.value()
+            if right_tok.kind() == GrinTokenKind.IDENTIFIER:
+                right = state.var.get(right_tok.text(), 0)
+            else:
+                right = right_tok.value()
+            a = n[-2].text()
+            if not conditions(left, a, right):
                 state.line = state.line + 1
                 return False
-            new_n = []
-            for i in range(0, len(n)-3):
-                new_n.append(n[i])
-            new_n.append(n[len(n)-1])
-            n[:] = new_n
+            new = []
+            for i in range(0, len(n) - 3):
+                new.append(n[i])
+            new.append(n[-1])
+            n[:] = new
     return True
 
 
