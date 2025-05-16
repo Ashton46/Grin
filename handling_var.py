@@ -39,14 +39,13 @@ def implement_instr(n, state):
 
 def labels(overall):
     lab = {}
-    idx = 0
-    for i in overall:
-        if ":" in i:
-            n = i.split(":", 1)
-            label = n[0]
-            label = label.strip()
-            lab[label] = idx
-        idx = idx + 1
+    for i in range(len(overall)):
+        tok = overall[i]
+        if len(tok) > 1:
+            if tok[0].kind() == GrinTokenKind.IDENTIFIER:
+                if tok[1].kind() == GrinTokenKind.COLON:
+                    name = tok[0].text().upper()
+                    lab[name] = i
     return lab
 
 def implement_goto(n, state):
