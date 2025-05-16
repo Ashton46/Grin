@@ -52,10 +52,10 @@ def implement_goto(n, state):
         step = tok.value()
         if step == 0:
             raise ValueError("0 is not allowed")
-        new = state.line + step - 1
-        if new < 0 or new >= len(state.labels):
+        new = state.line + step
+        if new < 0 or new >= len(state.program):
             raise ValueError("Invalid")
-        state.line = new
+        state.line = new -1
     else:
         if kind == GrinTokenKind.IDENTIFIER:
             targ = tok.text().upper()
