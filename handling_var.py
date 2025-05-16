@@ -14,7 +14,8 @@ def implement_print(n, state):
     else:
         print(val.value())
 def implement_innum(n, state):
-    var = n[1]
+    tok = n[1]
+    var = tok.text()
     running = False
     while not running:
         try:
@@ -30,7 +31,8 @@ def implement_innum(n, state):
         except ValueError:
             print("Enter a number!!!!")
 def implement_instr(n, state):
-    var = n[1]
+    tok = n[1]
+    var = tok.text()
     inp = input("? ")
     inp = inp.strip()
     state.var[var] = inp
