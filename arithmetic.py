@@ -68,7 +68,7 @@ def conditions(left, a, right):
     else:
         raise ValueError("Unknown condition")
 
-def implement_condition(n, state):
+def implement_condition(n, state, handler):
     if len(n) > 3:
         if n[-2].text() == "IF":
             left_tok = n[-3]
