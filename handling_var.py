@@ -49,20 +49,26 @@ def labels(overall):
     return lab
 
 def implement_goto(n, state):
-    target = ""
-    for i in range(1, len(n)):
-        target = target + n[i]
-        if i != len(n) - 1:
-            target = target + " "
-    if target.isidigit():
-        step = int(target)
+    tok = n[1]
+    kind = tok.kind()
+    if kind == GrinTokenKind.LITERAL_INTEGER:
+        step = tok.value()
         if step == 0:
-            raise ValueError("O is not allowed")
-        new_line = state.line + step -1
-        state.line = new_line
+            raise ValueError("0 is not allowed")
+        new = state.line + step - 1
+        if new < 0 or new >= len(state.labels):
+            raise ValueError("Invalid")
+        state.line = new
     else:
-        line_num = state.labels[target]
-        state.line = line_num
+        if kind == GrinTokenKind.IDENTIFIER:
+            targ = tok.text().upper()
+        else:
+            targ = tok.value().upper()
+
+        if targ in state.labels:
+            state.line = state.labels[targ]
+        else:
+            raise ValueError("Label is not found")
 
 def implement_gosub(n, state):
     nxt_line = state.line + 1
