@@ -1,30 +1,38 @@
-from command import parse
+from grin.token import GrinTokenKind
 def implement_math(a, n, state):
-    var = n[1]
-    val_str = ""
-    for i in range(2, len(n)):
-        val_str = val_str + n[i]
-        if i != len(n) - 1:
-            val_str = val_str + " "
-    val = parse(val_str, state)
-    if var in state.var:
-        curr = state.var[var]
+    var_tok = n[1]
+    val_tok = n[2]
+    name = var_tok.text()
+    if name in state.var:
+        curr = state.var[name]
     else:
         curr = 0
+    if val_tok.kind() == GrinTokenKind.IDENTIFIER:
+        other_name = val_tok.text()
+        if other_name in state.var:
+            val = state.var[other_name]
+        else:
+            val = 0
+    else:
+        val = val_tok.value()
     if a == "ADD":
-        result = curr + val
-        state.var[var] = result
+        if isinstance(curr, str) and isinstance(val, str):
+            state.var[name] = curr + val
+        else:
+            state.var[name] = curr + val
     elif a == "SUB":
-        result = curr - val
-        state.var[var] = result
+        state.var[name] = curr - val
     elif a == "MULT":
-        result = curr * val
-        state.var[var] = result
+        if isinstance(curr, str) and isinstance(val, int) and val >= 0:
+            state.var[name] = curr * val
+        elif isinstance(val, str) and isinstance(curr, int) and curr >= 0:
+            state.var[name] = val * curr
+        else:
+            state.var[name] = curr * val
     elif a == "DIV":
         if val == 0:
             raise ValueError("Cannot divide by 0")
-        result = curr / val
-        state.var[var] = result
+        state.var[name] = curr / val
 
 def conditions(left, a, right):
     if a == "=":
