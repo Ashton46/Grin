@@ -1,12 +1,18 @@
-from command import parse
+from grin.token import GrinToken, GrinTokenKind
+from grin.parsing import parse, GrinParseError
 def implement_print(n, state):
-    val = ""
-    for i in range(1, len(n)):
-        val = val + n[i]
-        if i != len(n):
-            val = val + " "
-    result = parse(val, state)
-    print(result)
+    val = n[1]
+    kind = val.kind()
+    if kind == GrinTokenKind.LITERAL_STRING:
+        print(val.value())
+    elif kind == GrinTokenKind.IDENTIFIER:
+        var = val.text()
+        if var in state.var:
+            print(state.var[var])
+        else:
+            print(0)
+    else:
+        print(val.value())
 def implement_innum(n, state):
     var = n[1]
     running = False
@@ -29,17 +35,17 @@ def implement_instr(n, state):
     inp = inp.strip()
     state.var[var] = inp
 
-def labels(program):
-    labels = {}
+def labels(overall):
+    lab = {}
     idx = 0
-    for i in program:
+    for i in overall:
         if ":" in i:
             n = i.split(":", 1)
             label = n[0]
             label = label.strip()
-            labels[label] = idx
+            lab[label] = idx
         idx = idx + 1
-    return labels
+    return lab
 
 def implement_goto(n, state):
     target = ""
@@ -62,7 +68,7 @@ def implement_gosub(n, state):
     state.points.append(nxt_line)
     implement_goto(n, state)
 
-def implement_return(n, state):
+def implement_return(state):
     if len(state.points) == 0:
         raise ValueError("Can't return")
     return_line = state.points.pop()

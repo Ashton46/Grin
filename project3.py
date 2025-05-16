@@ -23,7 +23,7 @@ def read():
     return overall
 
 def main() -> None:
-    pass
+    program = read()
 
 
 if __name__ == '__main__':
