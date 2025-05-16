@@ -9,9 +9,9 @@
 # program here, but consider how you can keep this part as simple as possible,
 # offloading as much of the complexity as you can into additional modules in
 # the 'grin' package, isolated in a way that allows you to unit test them.
-
-import grin
-
+from grin import GrinParseError
+from grin.parsing import parse, GrinParseError
+import run_program
 def read():
     overall = []
     while True:
@@ -23,7 +23,12 @@ def read():
     return overall
 
 def main() -> None:
-    program = read()
+    try:
+        program = read()
+        overall = list(parse(program))
+        run_program.execute(overall)
+    except GrinParseError as e:
+        print(e)
 
 
 if __name__ == '__main__':

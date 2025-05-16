@@ -7,10 +7,7 @@ def implement_print(n, state):
         print(val.value())
     elif kind == GrinTokenKind.IDENTIFIER:
         var = val.text()
-        if var in state.var:
-            print(state.var[var])
-        else:
-            print(0)
+        print(state.var.get(var, 0))
     else:
         print(val.value())
 def implement_innum(n, state):

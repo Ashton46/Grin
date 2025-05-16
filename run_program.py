@@ -14,11 +14,11 @@ def execute(overall):
     state.labels = labels(overall)
     while (state.line >= 0) and (state.line < len(overall)):
         n = overall[state.line]
-        if len(n) > 1:
+        if len(n) > 1 and n[0]:
             if n[0].kind() == GrinTokenKind.IDENTIFIER:
                 if n[1].kind() == GrinTokenKind.COLON:
                     n = n[2:]
-        if len(n) == 0:
+        if not n:
             state.line = state.line + 1
             continue
         a = n[0].text().upper()
@@ -27,7 +27,7 @@ def execute(overall):
                 implement_let(n, state)
             elif a == "PRINT":
                 implement_print(n, state)
-            elif a == "ADD" or a == "SUB" or a == "MULT" or a == "DIV":
+            elif (a == "ADD") or (a == "SUB") or (a == "MULT") or (a == "DIV"):
                 implement_math(a, n, state)
             elif a == "GOTO":
                 result = implement_condition(n, state, implement_goto)

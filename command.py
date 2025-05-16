@@ -8,10 +8,7 @@ def implement_let(n, state):
         state.var[var_name] = val_tok.value()
     elif kind == GrinTokenKind.IDENTIFIER:
         other_name = val_tok.text()
-        if other_name in state.var:
-            state.var[var_name] = state.var[other_name]
-        else:
-            state.var[var_name] = 0
+        state.var[var_name] = state.var.get(val_tok.text(), 0)
     else:
         state.var[var_name] = val_tok.value()
 
