@@ -55,17 +55,17 @@ def implement_goto(n, state):
         new = state.line + step
         if new < 0 or new >= len(state.program):
             raise ValueError("Invalid")
-        state.line = new -1
-    else:
+        state.line = new
+    elif (kind == GrinTokenKind.IDENTIFIER) or (kind == GrinTokenKind.LITERAL_STRING):
         if kind == GrinTokenKind.IDENTIFIER:
             targ = tok.text().upper()
         else:
             targ = tok.value().upper()
-
-        if targ in state.labels:
-            state.line = state.labels[targ]
-        else:
+        if targ not in state.labels:
             raise ValueError("Label is not found")
+        state.line = state.labels[targ] -1
+    else:
+        raise ValueError("Invalid")
 
 def implement_gosub(n, state):
     nxt_line = state.line + 1
