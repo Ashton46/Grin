@@ -178,6 +178,59 @@ class TestHandlingVar(unittest.TestCase):
         sys.stdin = old_stdin
         self.assertEqual(self.state.var["TRIMMED"], 123)
 
+    # INSTR Tests
+    def test_implement_instr_basic(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("Hello World\n")
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INSTR, text = "INSTR", location = GrinLocation(15, 1),
+                      value = "INSTR"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "TEXT",
+                      location = GrinLocation(15, 7), value = "TEXT")
+        ]
+        implement_instr(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["TEXT"], "Hello World")
+
+    def test_implement_instr_empty_string(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("\n")
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INSTR, text = "INSTR", location = GrinLocation(16, 1),
+                      value = "INSTR"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "EMPTY_INPUT",
+                      location = GrinLocation(16, 7), value = "EMPTY_INPUT")
+        ]
+        implement_instr(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["EMPTY_INPUT"], "")
+
+    def test_implement_instr_with_spaces(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("  spaces  \n")
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INSTR, text = "INSTR", location = GrinLocation(17, 1),
+                      value = "INSTR"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "SPACED",
+                      location = GrinLocation(17, 7), value = "SPACED")
+        ]
+        implement_instr(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["SPACED"], "spaces")
+
+    def test_implement_instr_numeric_as_string(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("123\n")
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INSTR, text = "INSTR", location = GrinLocation(18, 1),
+                      value = "INSTR"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "NUM_STR",
+                      location = GrinLocation(18, 7), value = "NUM_STR")
+        ]
+        implement_instr(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["NUM_STR"], "123")
 
 
 if __name__ == '__main__':
