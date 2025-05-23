@@ -107,3 +107,78 @@ class TestHandlingVar(unittest.TestCase):
         implement_print(tokens, self.state)
         output = sys.stdout.getvalue().strip()
         self.assertEqual(output, "0")
+
+    # INNUM Tests
+    def test_implement_innum_integer(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("42\n")
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INNUM, text = "INNUM", location = GrinLocation(9, 1),
+                      value = "INNUM"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "NUM", location = GrinLocation(9, 7),
+                      value = "NUM")
+        ]
+        implement_innum(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["NUM"], 42)
+
+    def test_implement_innum_float(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("3.14\n")
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INNUM, text = "INNUM", location = GrinLocation(10, 1),
+                      value = "INNUM"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "PI", location = GrinLocation(10, 7),
+                      value = "PI")
+        ]
+        implement_innum(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["PI"], 3.14)
+
+    def test_implement_innum_negative(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("-7\n")
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INNUM, text = "INNUM", location = GrinLocation(11, 1),
+                      value = "INNUM"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "NEG", location = GrinLocation(11, 7),
+                      value = "NEG")
+        ]
+        implement_innum(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["NEG"], -7)
+
+    def test_implement_innum_zero(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("0\n")
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INNUM, text = "INNUM", location = GrinLocation(12, 1),
+                      value = "INNUM"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "ZERO",
+                      location = GrinLocation(12, 7), value = "ZERO")
+        ]
+        implement_innum(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["ZERO"], 0)
+
+    def test_implement_innum_whitespace(self):
+        old_stdin = sys.stdin
+        sys.stdin = StringIO("  123  \n")
+        tokens = [
+            GrinToken(kind = GrinTokenKind.INNUM, text = "INNUM", location = GrinLocation(14, 1),
+                      value = "INNUM"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "TRIMMED",
+                      location = GrinLocation(14, 7), value = "TRIMMED")
+        ]
+        implement_innum(tokens, self.state)
+        sys.stdin = old_stdin
+        self.assertEqual(self.state.var["TRIMMED"], 123)
+
+
+
+if __name__ == '__main__':
+    unittest.main()
