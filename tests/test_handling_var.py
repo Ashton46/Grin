@@ -404,6 +404,50 @@ class TestHandlingVar(unittest.TestCase):
         with self.assertRaises(ValueError):
             implement_goto(tokens, self.state)
 
+    # GOSUB Tests
+    def test_implement_gosub_basic(self):
+        self.state.program = [[], [], [], []]
+        self.state.line = 1
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOSUB, text = "GOSUB", location = GrinLocation(40, 1),
+                      value = "GOSUB"),
+            GrinToken(kind = GrinTokenKind.LITERAL_INTEGER, text = "2",
+                      location = GrinLocation(40, 7), value = 2)
+        ]
+        implement_gosub(tokens, self.state)
+        self.assertEqual(self.state.line, 3)
+        self.assertEqual(len(self.state.points), 1)
+        self.assertEqual(self.state.points[0], 2)
+
+    def test_implement_gosub_label(self):
+        self.state.labels["SUBROUTINE"] = 5
+        self.state.program = [[] for _ in range(10)]
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOSUB, text = "GOSUB", location = GrinLocation(41, 1),
+                      value = "GOSUB"),
+            GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"SUBROUTINE"',
+                      location = GrinLocation(41, 7), value = "SUBROUTINE")
+        ]
+        implement_gosub(tokens, self.state)
+        self.assertEqual(self.state.line, 5)
+        self.assertEqual(len(self.state.points), 1)
+        self.assertEqual(self.state.points[0], 1)
+
+    def test_implement_gosub_out_of_bounds(self):
+        self.state.program = [[], [], []]
+        self.state.line = 1
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOSUB, text = "GOSUB", location = GrinLocation(42, 1),
+                      value = "GOSUB"),
+            GrinToken(kind = GrinTokenKind.LITERAL_INTEGER, text = "10",
+                      location = GrinLocation(42, 7), value = 10)
+        ]
+        with self.assertRaises(ValueError):
+            implement_gosub(tokens, self.state)
+
 
 if __name__ == '__main__':
     unittest.main()
