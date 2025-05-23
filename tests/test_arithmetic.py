@@ -257,5 +257,72 @@ class TestArithmetic(unittest.TestCase):
         with self.assertRaises(ValueError):
             implement_math("DIV", tokens, self.state)
 
+    # Conditions Tests
+    def test_conditions_equal_true(self):
+        self.assertTrue(conditions(5, "=", 5))
+        self.assertTrue(conditions("hello", "=", "hello"))
+        self.assertTrue(conditions(0, "=", 0))
+        self.assertTrue(conditions(3.14, "=", 3.14))
+
+    def test_conditions_equal_false(self):
+        self.assertFalse(conditions(5, "=", 3))
+        self.assertFalse(conditions("hello", "=", "world"))
+        self.assertFalse(conditions(0, "=", 1))
+
+    def test_conditions_not_equal_true(self):
+        self.assertTrue(conditions(5, "<>", 3))
+        self.assertTrue(conditions("hello", "<>", "world"))
+        self.assertTrue(conditions(0, "<>", 1))
+
+    def test_conditions_not_equal_false(self):
+        self.assertFalse(conditions(5, "<>", 5))
+        self.assertFalse(conditions("hello", "<>", "hello"))
+        self.assertFalse(conditions(0, "<>", 0))
+
+    def test_conditions_less_than_true(self):
+        self.assertTrue(conditions(3, "<", 5))
+        self.assertTrue(conditions("a", "<", "b"))
+        self.assertTrue(conditions(-1, "<", 0))
+        self.assertTrue(conditions(1.5, "<", 2.0))
+
+    def test_conditions_less_than_false(self):
+        self.assertFalse(conditions(5, "<", 3))
+        self.assertFalse(conditions(5, "<", 5))
+        self.assertFalse(conditions("b", "<", "a"))
+
+    def test_conditions_less_equal_true(self):
+        self.assertTrue(conditions(3, "<=", 5))
+        self.assertTrue(conditions(5, "<=", 5))
+        self.assertTrue(conditions("a", "<=", "b"))
+        self.assertTrue(conditions("a", "<=", "a"))
+
+    def test_conditions_less_equal_false(self):
+        self.assertFalse(conditions(5, "<=", 3))
+        self.assertFalse(conditions("b", "<=", "a"))
+
+    def test_conditions_greater_than_true(self):
+        self.assertTrue(conditions(5, ">", 3))
+        self.assertTrue(conditions("b", ">", "a"))
+        self.assertTrue(conditions(0, ">", -1))
+
+    def test_conditions_greater_than_false(self):
+        self.assertFalse(conditions(3, ">", 5))
+        self.assertFalse(conditions(5, ">", 5))
+        self.assertFalse(conditions("a", ">", "b"))
+
+    def test_conditions_greater_equal_true(self):
+        self.assertTrue(conditions(5, ">=", 3))
+        self.assertTrue(conditions(5, ">=", 5))
+        self.assertTrue(conditions("b", ">=", "a"))
+        self.assertTrue(conditions("a", ">=", "a"))
+
+    def test_conditions_greater_equal_false(self):
+        self.assertFalse(conditions(3, ">=", 5))
+        self.assertFalse(conditions("a", ">=", "b"))
+
+    def test_conditions_unknown_operator(self):
+        with self.assertRaises(ValueError):
+            conditions(5, "!=", 3)
+
 if __name__ == '__main__':
     unittest.main()
