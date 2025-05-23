@@ -232,6 +232,66 @@ class TestHandlingVar(unittest.TestCase):
         sys.stdin = old_stdin
         self.assertEqual(self.state.var["NUM_STR"], "123")
 
+    # LABELS Tests
+    def test_labels_basic(self):
+        program = [
+            [GrinToken(kind = GrinTokenKind.PRINT, text = "PRINT", location = GrinLocation(19, 1),
+                       value = "PRINT"),
+             GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"Hello"',
+                       location = GrinLocation(19, 7), value = "Hello")],
+            [GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "LOOP",
+                       location = GrinLocation(20, 1), value = "LOOP"),
+             GrinToken(kind = GrinTokenKind.COLON, text = ":", location = GrinLocation(20, 5),
+                       value = ":")],
+            [GrinToken(kind = GrinTokenKind.PRINT, text = "PRINT", location = GrinLocation(21, 1),
+                       value = "PRINT"),
+             GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"World"',
+                       location = GrinLocation(21, 7), value = "World")]
+        ]
+        label_dict = labels(program)
+        self.assertEqual(label_dict["LOOP"], 1)
+    def test_labels_multiple_labels(self):
+        program = [
+            [GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "START",
+                       location = GrinLocation(22, 1), value = "START"),
+             GrinToken(kind = GrinTokenKind.COLON, text = ":", location = GrinLocation(22, 6),
+                       value = ":")],
+            [GrinToken(kind = GrinTokenKind.PRINT, text = "PRINT", location = GrinLocation(23, 1),
+                       value = "PRINT"),
+             GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"Hello"',
+                       location = GrinLocation(23, 7), value = "Hello")],
+            [GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "END",
+                       location = GrinLocation(24, 1), value = "END"),
+             GrinToken(kind = GrinTokenKind.COLON, text = ":", location = GrinLocation(24, 4),
+                       value = ":")],
+            [GrinToken(kind = GrinTokenKind.PRINT, text = "PRINT", location = GrinLocation(25, 1),
+                       value = "PRINT"),
+             GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"Goodbye"',
+                       location = GrinLocation(25, 7), value = "Goodbye")]
+        ]
+        label_dict = labels(program)
+        self.assertEqual(label_dict["START"], 0)
+        self.assertEqual(label_dict["END"], 2)
+
+    def test_labels_no_labels(self):
+        program = [
+            [GrinToken(kind = GrinTokenKind.PRINT, text = "PRINT", location = GrinLocation(26, 1),
+                       value = "PRINT"),
+             GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"Hello"',
+                       location = GrinLocation(26, 7), value = "Hello")],
+            [GrinToken(kind = GrinTokenKind.PRINT, text = "PRINT", location = GrinLocation(27, 1),
+                       value = "PRINT"),
+             GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"World"',
+                       location = GrinLocation(27, 7), value = "World")]
+        ]
+        label_dict = labels(program)
+        self.assertEqual(len(label_dict), 0)
+
+    def test_labels_empty_program(self):
+        program = []
+        label_dict = labels(program)
+        self.assertEqual(len(label_dict), 0)
+
 
 if __name__ == '__main__':
     unittest.main()
