@@ -448,6 +448,22 @@ class TestHandlingVar(unittest.TestCase):
         with self.assertRaises(ValueError):
             implement_gosub(tokens, self.state)
 
+    # RETURN Tests
+    def test_implement_return_basic(self):
+        self.state.points = [2]
+        implement_return(self.state)
+        self.assertEqual(self.state.line, 2)
+        self.assertEqual(len(self.state.points), 0)
+
+    def test_implement_return_nested(self):
+        self.state.points = [1, 3, 5]
+        implement_return(self.state)
+        self.assertEqual(self.state.line, 5)
+        self.assertEqual(len(self.state.points), 2)
+
+    def test_implement_return_without_gosub(self):
+        with self.assertRaises(ValueError):
+            implement_return(self.state)
 
 if __name__ == '__main__':
     unittest.main()
