@@ -292,6 +292,118 @@ class TestHandlingVar(unittest.TestCase):
         label_dict = labels(program)
         self.assertEqual(len(label_dict), 0)
 
+    # GOTO Tests
+    def test_implement_goto_relative_positive(self):
+        self.state.program = [[], [], [], []]
+        self.state.line = 1
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(31, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.LITERAL_INTEGER, text = "2",
+                      location = GrinLocation(31, 6), value = 2)
+        ]
+        implement_goto(tokens, self.state)
+        self.assertEqual(self.state.line, 3)
+
+    def test_implement_goto_relative_negative(self):
+        self.state.program = [[], [], [], []]
+        self.state.line = 3
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(32, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.LITERAL_INTEGER, text = "-2",
+                      location = GrinLocation(32, 6), value = -2)
+        ]
+        implement_goto(tokens, self.state)
+        self.assertEqual(self.state.line, 1)
+
+    def test_implement_goto_relative_zero(self):
+        self.state.program = [[], [], [], []]
+        self.state.line = 2
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(33, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.LITERAL_INTEGER, text = "0",
+                      location = GrinLocation(33, 6), value = 0)
+        ]
+        implement_goto(tokens, self.state)
+        self.assertEqual(self.state.line, 2)
+
+    def test_implement_goto_label(self):
+        self.state.labels["LOOP"] = 5
+        self.state.program = [[] for i in range(10)]
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(34, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"LOOP"',
+                      location = GrinLocation(34, 6), value = "LOOP")
+        ]
+        implement_goto(tokens, self.state)
+        self.assertEqual(self.state.line, 5)
+
+    def test_implement_goto_identifier_label(self):
+        self.state.labels["LOOP"] = 5
+        self.state.program = [[] for i in range(10)]
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(35, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.IDENTIFIER, text = "LOOP",
+                      location = GrinLocation(35, 6), value = "LOOP")
+        ]
+        implement_goto(tokens, self.state)
+        self.assertEqual(self.state.line, 5)
+
+    def test_implement_goto_invalid_label(self):
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(36, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.LITERAL_STRING, text = '"NONEXISTENT"',
+                      location = GrinLocation(36, 6), value = "NONEXISTENT")
+        ]
+        with self.assertRaises(ValueError):
+            implement_goto(tokens, self.state)
+
+    def test_implement_goto_out_of_bounds(self):
+        self.state.program = [[], [], []]
+        self.state.line = 1
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(37, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.LITERAL_INTEGER, text = "5",
+                      location = GrinLocation(37, 6), value = 5)
+        ]
+        with self.assertRaises(ValueError):
+            implement_goto(tokens, self.state)
+
+    def test_implement_goto_negative_out_of_bounds(self):
+        self.state.program = [[], [], []]
+        self.state.line = 1
+
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(38, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.LITERAL_INTEGER, text = "-5",
+                      location = GrinLocation(38, 6), value = -5)
+        ]
+        with self.assertRaises(ValueError):
+            implement_goto(tokens, self.state)
+
+    def test_implement_goto_invalid_target_type(self):
+        tokens = [
+            GrinToken(kind = GrinTokenKind.GOTO, text = "GOTO", location = GrinLocation(39, 1),
+                      value = "GOTO"),
+            GrinToken(kind = GrinTokenKind.LITERAL_FLOAT, text = "3.5",
+                      location = GrinLocation(39, 6), value = 3.5)
+        ]
+        with self.assertRaises(ValueError):
+            implement_goto(tokens, self.state)
+
 
 if __name__ == '__main__':
     unittest.main()
