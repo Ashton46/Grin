@@ -15,11 +15,14 @@ import run_program
 def read():
     overall = []
     while True:
-        inp = input().strip()
-        if inp == ".":
+        try:
+            inp = input().strip()
+            if inp == ".":
+                break
+            if inp:
+                overall.append(inp)
+        except EOFError:
             break
-        if inp:
-            overall.append(inp)
     return overall
 
 def main() -> None:
