@@ -16,7 +16,7 @@ def implement_innum(n, state):
     running = False
     while not running:
         try:
-            val = input("? ")
+            val = input()
             val = val.strip()
             if "." in val:
                 num = float(val)
@@ -30,7 +30,7 @@ def implement_innum(n, state):
 def implement_instr(n, state):
     tok = n[1]
     var = tok.text()
-    inp = input("? ")
+    inp = input()
     inp = inp.strip()
     state.var[var] = inp
 
@@ -47,29 +47,24 @@ def labels(overall):
 
 def implement_goto(n, state):
     tok = n[1]
-    kind = tok.kind()
-    if kind == GrinTokenKind.LITERAL_INTEGER:
+    if tok.kind() == GrinTokenKind.LITERAL_INTEGER:
         step = tok.value()
         if step == 0:
             raise ValueError("0 is not allowed")
-        new = state.line + step
-        if new < 0 or new >= len(state.program):
-            raise ValueError("Invalid")
-        state.line = new
-    elif (kind == GrinTokenKind.IDENTIFIER) or (kind == GrinTokenKind.LITERAL_STRING):
-        if kind == GrinTokenKind.IDENTIFIER:
-            targ = tok.text().upper()
-        else:
-            targ = tok.value().upper()
-        if targ not in state.labels:
-            raise ValueError("Label is not found")
-        state.line = state.labels[targ] -1
+        new_line = state.line + step
+        if new_line < 0 or new_line >= len(state.program):
+            raise ValueError("Invalid jump")
+        state.line = new_line
+    elif tok.kind() in [GrinTokenKind.IDENTIFIER, GrinTokenKind.LITERAL_STRING]:
+        label = tok.value().upper() if tok.kind() == GrinTokenKind.LITERAL_STRING else tok.text().upper()
+        if label not in state.labels:
+            raise ValueError("Label not found")
+        state.line = state.labels[label]
     else:
-        raise ValueError("Invalid")
+        raise ValueError("Invalid target")
 
 def implement_gosub(n, state):
-    nxt_line = state.line + 1
-    state.points.append(nxt_line)
+    state.points.append(state.line + 1)
     implement_goto(n, state)
 
 def implement_return(state):
