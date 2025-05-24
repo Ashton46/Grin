@@ -1,6 +1,6 @@
 import unittest
 from grin.token import GrinToken, GrinTokenKind, GrinLocation
-from run_program import execute
+from run_program import execute, Run
 import sys
 from io import StringIO
 import project3
@@ -111,6 +111,126 @@ class TestIntegration(unittest.TestCase):
         execute(program)
         output = sys.stdout.getvalue().strip()
         self.assertIn("Cannot divide by 0", output)
+
+    def test_goto_unconditional(self):
+        program = [
+            [self.create_token(GrinTokenKind.GOTO, "GOTO"),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "2", 2)],
+            [self.create_token(GrinTokenKind.PRINT, "PRINT"),
+             self.create_token(GrinTokenKind.LITERAL_STRING, "FAIL", "FAIL")],
+            [self.create_token(GrinTokenKind.PRINT, "PRINT"),
+             self.create_token(GrinTokenKind.LITERAL_STRING, "OK", "OK")],
+            [self.create_token(GrinTokenKind.END, "END")]
+        ]
+        execute(program)
+        output = sys.stdout.getvalue().strip()
+        self.assertEqual(output, "OK")
+
+    def test_goto_conditional_false(self):
+        program = [
+            [self.create_token(GrinTokenKind.LET, "LET"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "X"),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "5", 5)],
+            [self.create_token(GrinTokenKind.GOTO, "GOTO"),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "3", 3),
+             self.create_token(GrinTokenKind.IF, "IF"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "X"),
+             self.create_token(GrinTokenKind.EQUAL, "=", None),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "10", 10)],
+            [self.create_token(GrinTokenKind.PRINT, "PRINT"),
+             self.create_token(GrinTokenKind.LITERAL_STRING, "OK", "OK")],
+            [self.create_token(GrinTokenKind.END, "END")]
+        ]
+        execute(program)
+        output = sys.stdout.getvalue().strip()
+        self.assertEqual(output, "OK")
+
+    def test_innum_instruction(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('7\n')
+        program = [
+            [self.create_token(GrinTokenKind.INNUM, "INNUM"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "A")],
+            [self.create_token(GrinTokenKind.PRINT, "PRINT"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "A")],
+            [self.create_token(GrinTokenKind.END, "END")]
+        ]
+        try:
+            execute(program)
+            output = sys.stdout.getvalue().strip()
+            self.assertEqual(output, "7")
+        finally:
+            sys.stdin = original_stdin
+
+    def test_instr_instruction(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('Hello World\n')
+        program = [
+            [self.create_token(GrinTokenKind.INSTR, "INSTR"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "S")],
+            [self.create_token(GrinTokenKind.PRINT, "PRINT"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "S")],
+            [self.create_token(GrinTokenKind.END, "END")]
+        ]
+        try:
+            execute(program)
+            output = sys.stdout.getvalue().strip()
+            self.assertEqual(output, "Hello World")
+        finally:
+            sys.stdin = original_stdin
+
+    def test_labels_in_program(self):
+        program = [
+            [self.create_token(GrinTokenKind.IDENTIFIER, "Start"),
+             self.create_token(GrinTokenKind.COLON, ":")],
+            [self.create_token(GrinTokenKind.END, "END")]
+        ]
+        state = Run(program)
+        self.assertIn("START", state.labels)
+        self.assertEqual(state.labels["START"], 0)
+
+    def test_invalid_goto_operator(self):
+        program = [
+            [self.create_token(GrinTokenKind.LET, "LET"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "X"),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "5", 5)],
+            [self.create_token(GrinTokenKind.GOTO, "GOTO"),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "3", 3),
+             self.create_token(GrinTokenKind.IF, "IF"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "X"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "UNKNOWN"),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "5", 5)]
+        ]
+        execute(program)
+        output = sys.stdout.getvalue().strip()
+        self.assertIn("Error", output)
+
+    def test_math_with_undefined_variable_defaults_to_zero(self):
+        program = [
+            [self.create_token(GrinTokenKind.ADD, "ADD"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "Y"),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "5", 5)],
+            [self.create_token(GrinTokenKind.PRINT, "PRINT"),
+             self.create_token(GrinTokenKind.IDENTIFIER, "Y")],
+            [self.create_token(GrinTokenKind.END, "END")]
+        ]
+        execute(program)
+        output = sys.stdout.getvalue().strip()
+        self.assertEqual(output, "5")
+
+    def test_program_with_blank_lines(self):
+        program = [
+            [],
+            [self.create_token(GrinTokenKind.PRINT, "PRINT"),
+             self.create_token(GrinTokenKind.LITERAL_INTEGER, "1", 1)],
+            [],
+            [self.create_token(GrinTokenKind.END, "END")],
+            []
+        ]
+        execute(program)
+        output = sys.stdout.getvalue().strip()
+        self.assertEqual(output, "1")
+
 
 class TestReadFunction(unittest.TestCase):
 
