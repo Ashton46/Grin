@@ -36,7 +36,6 @@ def implement_math(a, n, state):
                 state.var[name] = curr / val
     except TypeError as e:
         raise ValueError(f"Invalid operation")
-
 def conditions(left, a, right):
     if a == "=":
         if left == right:
