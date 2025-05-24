@@ -11,7 +11,6 @@ class TestHandlingVar(unittest.TestCase):
     #Test the handling_var module function
 
     def setUp(self):
-        """Set up test fixtures"""
         self.state = Run([])
         self.state.var["X"] = 42
         self.state.var["MESSAGE"] = "Hello World"
