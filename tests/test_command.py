@@ -1,13 +1,7 @@
 import unittest
-import sys
-from io import StringIO
 from grin.token import GrinToken, GrinTokenKind, GrinLocation
-from grin.parsing import parse
-from run_program import Run, execute
+from run_program import Run
 from command import implement_let
-from handling_var import implement_print, implement_goto, implement_gosub, implement_return, implement_innum, implement_instr
-from arithmetic import implement_math, implement_condition, conditions
-
 
 class TestCommand(unittest.TestCase):
     #This will test the command function
