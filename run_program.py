@@ -3,27 +3,31 @@ from command import implement_let
 from grin.token import GrinTokenKind
 from handling_var import labels, implement_print, implement_gosub, implement_goto, implement_innum, implement_instr, implement_return
 from arithmetic import implement_condition, implement_math
+
+
 class Run:
     def __init__(self, program):
         self.var = {}
         self.labels = {}
         self.line = 0
         self.points = []
-        self.program = program
+        self.program = []
+        for tokens in program:
+            if (len(tokens) >= 2 and
+                    tokens[0].kind() == GrinTokenKind.IDENTIFIER and
+                    tokens[1].kind() == GrinTokenKind.COLON):
+                self.labels[tokens[0].text().upper()] = len(self.program)
+                if len(tokens) > 2:
+                    self.program.append(tokens[2:])
+            else:
+                self.program.append(tokens)
+
 def execute(overall):
     state = Run(overall)
-    state.labels = labels(overall)
-    while (state.line >= 0) and (state.line < len(state.program)):
-        n = overall[state.line]
-        if len(n) > 1 and n[0]:
-            if n[0].kind() == GrinTokenKind.IDENTIFIER:
-                if n[1].kind() == GrinTokenKind.COLON:
-                    n = n[2:]
-                    if not n:
-                        state.line = state.line + 1
-                        continue
+    while 0 <= state.line < len(state.program):
+        n = state.program[state.line]
         if not n:
-            state.line = state.line + 1
+            state.line += 1
             continue
         a = n[0].text().upper()
         try:
@@ -34,13 +38,38 @@ def execute(overall):
             elif (a == "ADD") or (a == "SUB") or (a == "MULT") or (a == "DIV"):
                 implement_math(a, n, state)
             elif a == "GOTO":
-                if implement_condition(n, state, implement_goto):
+                if len(n) >= 5 and n[2].text().upper() == "IF":
+                    left = n[3]
+                    op = n[4].text()
+                    right = n[5]
+                    left_val = state.var.get(left.text(),
+                                             0) if left.kind() == GrinTokenKind.IDENTIFIER else left.value()
+                    right_val = state.var.get(right.text(),
+                                              0) if right.kind() == GrinTokenKind.IDENTIFIER else right.value()
+                    condition_met = False
+                    if op == "=":
+                        condition_met = (left_val == right_val)
+                    elif op == "<>":
+                        condition_met = (left_val != right_val)
+                    elif op == "<":
+                        condition_met = (left_val < right_val)
+                    elif op == "<=":
+                        condition_met = (left_val <= right_val)
+                    elif op == ">":
+                        condition_met = (left_val > right_val)
+                    elif op == ">=":
+                        condition_met = (left_val >= right_val)
+                    else:
+                        raise ValueError(f"Invalid operator {op}")
+                    if condition_met:
+                        implement_goto([n[0], n[1]], state)
+                        continue
+                else:
                     implement_goto(n, state)
                     continue
-                else:
-                    state.line += 1
+                state.line += 1
             elif a == "GOSUB":
-                if implement_condition(n, state, implement_gosub):
+                if implement_condition(n, state, None):
                     state.points.append(state.line + 1)
                     implement_goto(n, state)
                     continue
