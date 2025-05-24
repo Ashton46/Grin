@@ -3,7 +3,7 @@ from grin.token import GrinToken, GrinTokenKind, GrinLocation
 from run_program import execute
 import sys
 from io import StringIO
-
+import project3
 
 class TestIntegration(unittest.TestCase):
     #run_program tests combining multiple functions
@@ -112,7 +112,85 @@ class TestIntegration(unittest.TestCase):
         output = sys.stdout.getvalue().strip()
         self.assertIn("Cannot divide by 0", output)
 
+class TestReadFunction(unittest.TestCase):
 
+    def test_read_single_line(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('PRINT "Hello"\n.\n')
+
+        try:
+            result = project3.read()
+            self.assertEqual(result, ['PRINT "Hello"'])
+        finally:
+            sys.stdin = original_stdin
+
+    def test_read_multiple_lines(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('LET X 5\nPRINT X\nADD X 10\n.\n')
+
+        try:
+            result = project3.read()
+            self.assertEqual(result, ['LET X 5', 'PRINT X', 'ADD X 10'])
+        finally:
+            sys.stdin = original_stdin
+
+    def test_read_empty_program(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('.\n')
+
+        try:
+            result = project3.read()
+            self.assertEqual(result, [])
+        finally:
+            sys.stdin = original_stdin
+
+    def test_read_with_empty_lines(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('PRINT "Hello"\n\n   \nPRINT "World"\n.\n')
+
+        try:
+            result = project3.read()
+            self.assertEqual(result, ['PRINT "Hello"', 'PRINT "World"'])
+        finally:
+            sys.stdin = original_stdin
+
+    def test_read_with_whitespace_stripping(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('  PRINT "Hello"  \n\tLET X 5\t\n.\n')
+
+        try:
+            result = project3.read()
+            self.assertEqual(result, ['PRINT "Hello"', 'LET X 5'])
+        finally:
+            sys.stdin = original_stdin
+
+    def test_read_only_whitespace_lines(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('   \n\t\t\n    \n.\n')
+
+        try:
+            result = project3.read()
+            self.assertEqual(result, [])
+        finally:
+            sys.stdin = original_stdin
+
+    def test_read_mixed_content(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('PRINT "Start"\n\n  \nLET A 1\n   \nPRINT A\n\t\n.\n')
+
+        try:
+            result = project3.read()
+            self.assertEqual(result, ['PRINT "Start"', 'LET A 1', 'PRINT A'])
+        finally:
+            sys.stdin = original_stdin
+    def test_read_with_tabs_and_spaces(self):
+        original_stdin = sys.stdin
+        sys.stdin = StringIO('\tPRINT "Tab"\n    PRINT "Spaces"    \n.\n')
+        try:
+            result = project3.read()
+            self.assertEqual(result, ['PRINT "Tab"', 'PRINT "Spaces"'])
+        finally:
+            sys.stdin = original_stdin
 
 if __name__ == '__main__':
     unittest.main()
